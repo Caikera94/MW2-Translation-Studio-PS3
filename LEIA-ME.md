@@ -11,7 +11,7 @@ controle) e os créditos, que o projeto do PC não traduziu.
 
 > Derivado do MW1 Translation Studio PS3. Feito por **Caikera** (Discord: `caikera_`).
 
-> 📌 **Baixou do GitHub?** Lá vai só o programa. O banco de traduções, os textos em inglês, o `legal.bik`, o ícone e
+> 📌 **Baixou do GitHub?** Lá vai só o programa. O banco de traduções, os textos em inglês, os vídeos traduzidos (`.bik`), o ícone e
 > a arte do instalador não vêm junto: o banco começa vazio e os textos saem dos `.ff` do seu jogo (Aba 1, botão 2).
 > Onde este manual diz que algo "já vem" traduzido ou extraído, ele fala da pasta completa do projeto.
 
@@ -52,6 +52,7 @@ controle) e os créditos, que o projeto do PC não traduziu.
 | `Pacote_Instalador\` | Onde fica o pacote `mw2_ps3_ptbr_payload.dat` usado pelo instalador (já vem gerado). |
 | `dist\` | Onde aparece o instalador `.EXE` final, pronto para distribuir. |
 | `legal.bik` | A introdução traduzida. Vai no pacote `.DAT` e o instalador troca a do jogo por ela. Se mudar o vídeo, atualize o pacote e gere o instalador de novo. |
+| `intro_credits_load.bik` | O vídeo que abre a campanha, com as legendas e os letreiros em português na própria imagem (o jogo não tem legenda para ele). Vai no pacote e no instalador como o `legal.bik`; por causa dele o instalador tem cerca de 190 MB. |
 | `ps3_fastfile.py` | O "motor" que lê e grava os arquivos `.ff` do MW2 de PS3. |
 | `mw2_dicionario.py` | Glossário, nomes de personagens e regras da tradução automática. |
 | `mw2_correcoes.py` | Regras do DeepL e do Google: textos prontos (patentes, armas, créditos), indicativos de rádio, gíria e acertos pelo inglês da linha. |
@@ -197,7 +198,7 @@ textos novos (seção 13). Nas legendas, o começo `^2Nome: ^7` é o nome de que
 ## 8. Aba 3: Construtor do Instalador
 
 Gera o **instalador `.EXE`** que você distribui. Ele contém as traduções e os vídeos
-traduzidos (hoje, a introdução `legal.bik`), mas nenhum `.ff` do jogo. O jogador escolhe a pasta **USRDIR** do jogo (`PS3_GAME\USRDIR` do disco/ISO, ou
+traduzidos (a introdução `legal.bik` e a abertura da campanha, `intro_credits_load.bik`), mas nenhum `.ff` do jogo. O jogador escolhe a pasta **USRDIR** do jogo (`PS3_GAME\USRDIR` do disco/ISO, ou
 `dev_hdd0\game\BLUS30377\USRDIR` no RPCS3) e o instalador aplica a tradução nos `.ff` dele.
 
 | Botão | Função |
@@ -208,8 +209,8 @@ traduzidos (hoje, a introdução `legal.bik`), mas nenhum `.ff` do jogo. O jogad
 
 O instalador guarda uma cópia dos `.ff` originais (subpasta `_backup_original_mw2_ps3_ptbr`) e permite
 **Restaurar Idioma Inglês Original**. Reinstalar sempre parte do original guardado. **PS3 de verdade:** instale numa
-pasta no PC e copie os `.ff` e o `legal.bik` para a USRDIR do console (FTP ou HDD externo). A cópia do
-`legal.bik` original é sempre guardada, mesmo com a opção de cópia desmarcada.
+pasta no PC e copie os `.ff`, o `legal.bik` e o `intro_credits_load.bik` para a USRDIR do console (FTP ou HDD externo). A cópia dos
+vídeos originais é sempre guardada, mesmo com a opção de cópia desmarcada.
 
 ---
 

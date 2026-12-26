@@ -184,7 +184,7 @@ def game_main_dir(game_path):
 
 PAYLOAD_FILENAME = "mw2_ps3_ptbr_payload.dat"
 # Vídeos traduzidos que vão no instalador e substituem os do jogo (ficam na pasta do projeto, com o mesmo nome)
-VIDEO_FILES = ("legal.bik",)
+VIDEO_FILES = ("legal.bik", "intro_credits_load.bik")
 
 
 def bik_problem(path):

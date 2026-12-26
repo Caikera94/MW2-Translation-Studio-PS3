@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Troca do vídeo de introdução (legal.bik) pelo instalador: instalar, reinstalar e restaurar."""
+"""Troca dos vídeos do jogo (legal.bik, intro_credits_load.bik) pelo instalador: instalar, reinstalar e restaurar."""
 import hashlib
+import json
 import os
 import re
 import sys
@@ -71,6 +72,23 @@ class TestVideo(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self._run("install")
         self.assertEqual(self._read(), EN)
+
+    def test_space_counts_backup_and_new_file(self):
+        with zipfile.ZipFile(self.payload, "a") as zf:
+            zf.writestr("manifest.json", json.dumps({"videos": [dict(self.info, size=len(PT)), {"name": "x.bik", "size": 9}]}))
+        need = lambda mode: self.inst._video_space_needed(mode, self.dir, self.payload)
+        self.assertEqual(need("install"), len(EN) + len(PT) + len(PT) - len(EN))
+        self.assertEqual(need("restore"), 0)
+        self._run("install")
+        self.assertEqual(need("install"), len(PT))      # a cópia do original já existe
+        self.assertEqual(need("restore"), len(EN))
+
+    def test_payload_without_the_video_keeps_original(self):
+        self.info["name"] = "outro.bik"
+        self._write(os.path.join(self.dir, "outro.bik"), EN)
+        with self.assertRaises(RuntimeError):
+            self._run("install")
+        self.assertEqual(sorted(f for _d, _s, fs in os.walk(self.dir) for f in fs), ["legal.bik", "outro.bik"])
 
     def test_bik_check(self):
         self.assertTrue(bik_problem(self.video))

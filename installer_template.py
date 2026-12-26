@@ -927,7 +927,32 @@ class MW2ClassicInstaller:
             return f"{gb:.1f} GB".replace(".", ",")
         return f"{max(1, round(num_bytes / (1024 ** 2)))} MB"
 
-    def _disk_space_shortfalls(self, mode, zone_dir, ff_paths):
+    def _video_space_needed(self, mode, zone_dir, payload_path):
+        """Espaço que a troca dos vídeos usa: a cópia do original (se ainda não existe) e o arquivo novo, gravado ao
+        lado do atual antes de trocar."""
+        try:
+            with zipfile.ZipFile(payload_path, "r") as zf:
+                videos = json.loads(zf.read("manifest.json").decode("utf-8")).get("videos", [])
+        except Exception:
+            return 0
+        kept, largest = 0, 0
+        for info in videos:
+            name = os.path.basename(info["name"])
+            target = self._find_game_video(zone_dir, name)
+            if not target:
+                continue
+            backup = os.path.join(self._backup_dir(zone_dir), name)
+            has_backup = os.path.isfile(backup)
+            if mode == "install":
+                if not has_backup:
+                    kept += os.path.getsize(target)
+                kept += max(0, info.get("size", 0) - os.path.getsize(target))
+                largest = max(largest, info.get("size", 0))
+            elif has_backup:
+                largest = max(largest, os.path.getsize(backup))
+        return kept + largest
+
+    def _disk_space_shortfalls(self, mode, zone_dir, ff_paths, video_bytes=0):
         """Disco sem espaço estimado para a operação: [(pasta, livre, necessário)].
 
         Cada .FF novo é gravado ao lado do original antes de trocar (alguns ao mesmo tempo) e, na instalação
@@ -935,7 +960,7 @@ class MW2ClassicInstaller:
         sizes = {p: os.path.getsize(p) for p in ff_paths}
         if not sizes:
             return []
-        need = sum(sorted(sizes.values(), reverse=True)[:self._max_workers()])
+        need = video_bytes + sum(sorted(sizes.values(), reverse=True)[:self._max_workers()])
         if mode == "install" and self._backup_this_run:
             bkp = self._backup_dir(zone_dir)
             need += sum(s for p, s in sizes.items() if not os.path.isfile(os.path.join(bkp, os.path.basename(p))))
@@ -948,7 +973,8 @@ class MW2ClassicInstaller:
         return []
 
     def _confirm_disk_space(self, mode, zone_dir, payload_path):
-        short = self._disk_space_shortfalls(mode, zone_dir, self._payload_ff_paths(payload_path, zone_dir))
+        short = self._disk_space_shortfalls(mode, zone_dir, self._payload_ff_paths(payload_path, zone_dir),
+                                            self._video_space_needed(mode, zone_dir, payload_path))
         if not short:
             return True
         lines = "\n".join(
@@ -1197,19 +1223,25 @@ class MW2ClassicInstaller:
                 os.remove(backup)
                 self._append_log(f" -> OK: vídeo {name} (original restaurado da cópia)")
                 return True
-            with zipfile.ZipFile(payload_path, "r") as zf:
-                data = zf.read(f"videos/{name}")
-            if hashlib.sha1(data).hexdigest() != info["sha1"]:
-                raise RuntimeError(f"O vídeo '{name}' do pacote está corrompido.")
             if self._sha1_of(target) == info["sha1"]:
                 self._append_log(f" -> OK: vídeo {name} (já estava instalado)")
                 return True
+            self._append_log(f" -> Copiando o vídeo {name}...")
+            # gravado aos poucos (há vídeo com centenas de MB) e conferido antes de tocar no original
+            digest = hashlib.sha1()
+            try:
+                with zipfile.ZipFile(payload_path, "r") as zf, zf.open(f"videos/{name}") as src, open(tmp_target, "wb") as f:
+                    for block in iter(lambda: src.read(4 * 1024 * 1024), b""):
+                        digest.update(block)
+                        f.write(block)
+            except (zipfile.BadZipFile, KeyError):
+                raise RuntimeError(f"O vídeo '{name}' do pacote está corrompido.")
+            if digest.hexdigest() != info["sha1"]:
+                raise RuntimeError(f"O vídeo '{name}' do pacote está corrompido.")
             if not os.path.isfile(backup):
                 os.makedirs(os.path.dirname(backup), exist_ok=True)
                 shutil.copy2(target, backup + ".tmp")
                 os.replace(backup + ".tmp", backup)
-            with open(tmp_target, "wb") as f:
-                f.write(data)
             os.replace(tmp_target, target)
             self._append_log(f" -> OK: vídeo {name} (traduzido)")
             return True
@@ -1377,7 +1409,8 @@ class MW2ClassicInstaller:
                     f"• Linhas traduzidas aplicadas: {total_strings_txt}\n"
                     + (f"• Vídeos traduzidos: {self.done_videos}\n" if self.done_videos else "")
                     + f"• Tempo total decorrido: {total_elapsed_str}\n\n"
-                    "No PS3 de verdade: copie os .ff e o legal.bik desta pasta para a USRDIR do jogo (via FTP/HDD).\n"
+                    "No PS3 de verdade: copie os .ff e os vídeos legal.bik e intro_credits_load.bik\n"
+                    "desta pasta para a USRDIR do jogo (via FTP/HDD).\n"
                     "Para voltar ao Inglês, abra este mesmo instalador novamente."
                 )
             )

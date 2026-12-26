@@ -8,6 +8,12 @@ gera os `.ff` traduzidos e monta um **instalador .EXE** para distribuir a tradu�
 Ela lê e grava os FastFiles do PS3 (formato `IWffu100`) por conta própria, sem precisar do OpenAssetTools. Os
 textos traduzidos são reescritos dentro do `.ff` original sem mudar nenhum outro recurso do jogo.
 
+## Só quer jogar em português?
+
+A tradução **PT-BR pronta** do MW2 de PS3 (instalador `.exe`) está no Release
+**[Tradução PT-BR v1.0](../../releases/tag/traducao-v1.0)**. Abra o instalador, escolha a pasta `USRDIR` do jogo
+(RPCS3: `dev_hdd0\game\BLUS30377\USRDIR`; disco/ISO: `PS3_GAME\USRDIR`) e clique em **Instalar**.
+
 ## Download do Studio
 
 Baixe o **`MW2_Translation_Studio_PS3.exe`** na página de
@@ -27,8 +33,9 @@ Você também precisa dos **arquivos `.ff` originais (em inglês) do jogo de PS3
 3. Traduza os textos (editor, tradução em lote com DeepL/Google, glossário, Localizar & Substituir).
 4. Rode o **🛡️ Sanity Check** e clique em **Compilar Todos os .FF Traduzidos**. Para testar, copie os arquivos de
    `FF_Recompilados` para a `USRDIR` do jogo (guarde os originais antes).
-5. **Aba 3:** gere o pacote `.DAT` e compile o **instalador .EXE** para distribuir a tradução. Se houver um `legal.bik` traduzido (o aviso legal
-   da abertura) ao lado do Studio, ele entra no pacote, e o instalador guarda e restaura o vídeo original.
+5. **Aba 3:** gere o pacote `.DAT` e compile o **instalador .EXE** para distribuir a tradução. Se houver vídeos traduzidos ao lado do Studio
+   (`legal.bik`, o aviso legal, e `intro_credits_load.bik`, a abertura da campanha), eles entram no pacote, e o instalador
+   guarda e restaura os originais.
 
 O manual completo, com a função de cada botão, fica no **[LEIA-ME.md](LEIA-ME.md)**.
 
